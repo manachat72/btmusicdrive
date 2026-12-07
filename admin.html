@@ -2243,6 +2243,11 @@ function devBypass() {
         <div class="card-body" style="padding:28px;">
           <p style="font-size:15px;font-weight:700;margin-bottom:8px;">ลงสินค้า / แก้ไขสินค้า ใช้ Product Studio</p>
           <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:16px;">Studio ทำงานบนคอมร้านที่ต่อ NAS — ดับเบิลคลิก <code>start-studio.bat</code> ก่อน แล้วกดปุ่มด้านล่าง</p>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+            <span style="font-size:13px;color:var(--muted);">ไฟล์เปิด Studio:</span>
+            <code id="studio-folder-path" style="user-select:all;font-size:14px;padding:6px 10px;border:1px solid var(--border, #444);border-radius:6px;">Z:\btmusicdrive\start-studio.bat</code>
+            <button type="button" class="wp-btn" style="display:inline-flex;align-items:center;gap:6px;" onclick="navigator.clipboard.writeText(document.getElementById('studio-folder-path').textContent).then(()=>{const t=this.innerHTML;this.innerHTML='<i class=&quot;fa-solid fa-check&quot;></i> คัดลอกแล้ว';setTimeout(()=>this.innerHTML=t,1500);})"><i class="fa-regular fa-copy"></i> คัดลอก</button>
+          </div>
           <a href="http://localhost:4777/" target="_blank" rel="noopener" class="wp-btn" style="background:var(--accent);color:#fff;border-color:var(--accent);display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-arrow-up-right-from-square"></i> เปิด Product Studio</a>
         </div>
       </div>
