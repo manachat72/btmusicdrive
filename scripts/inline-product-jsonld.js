@@ -23,7 +23,8 @@ for (const p of products) {
     p: Number(p.price),
     s: Number(p.stock),
     i: p.imageUrl || '',
-    d: truncate(stripHtml(p.description), 155)
+    d: truncate(stripHtml(p.description), 155),
+    g: p.category?.name === 'อุปกรณ์เสริม' ? '7182' : '3712'
   };
 }
 

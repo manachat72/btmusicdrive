@@ -1,5 +1,6 @@
 import { Response } from 'express';
 import prisma from './prisma';
+import { calcShippingCost, getShippingConfig } from './shopSettings';
 
 // Social scrapers และ search crawlers อาจไม่รัน JS หรือเห็น meta เริ่มต้นก่อน
 // product data โหลดเสร็จ จึงต้อง render metadata ฝั่ง server ให้ /product/:slug
@@ -134,6 +135,7 @@ export async function renderProductOgPage(slug: string, res: Response): Promise<
 
   const inStock = product.stock > 0;
   const hasDiscount = !!product.originalPrice && product.originalPrice > product.price;
+  const shippingCost = calcShippingCost(product.price, await getShippingConfig());
 
   // โครงเดียวกับ breadcrumb ฝั่ง client (product.html) — อย่าให้สองที่นี้ต่างกัน
   const breadcrumbItems: Array<{ '@type': string; position: number; name: string; item: string }> = [
@@ -164,7 +166,11 @@ export async function renderProductOgPage(slug: string, res: Response): Promise<
     url: pageUrl,
     sku: product.sku || undefined,
     brand: { '@type': 'Brand', name: product.brand || 'Bt music drive' },
-    category: categoryName || undefined,
+    category: {
+      '@type': 'CategoryCode',
+      inCodeSet: 'https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt',
+      codeValue: categorySlug === 'accessories' ? '7182' : '3712',
+    },
     offers: {
       '@type': 'Offer',
       priceCurrency: 'THB',
@@ -173,6 +179,23 @@ export async function renderProductOgPage(slug: string, res: Response): Promise<
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock',
       url: pageUrl,
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: { '@type': 'MonetaryAmount', value: shippingCost, currency: 'THB' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'TH' },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 1, unitCode: 'DAY' },
+          transitTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 5, unitCode: 'DAY' },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'TH',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        merchantReturnDays: 7,
+        returnMethod: 'https://schema.org/ReturnByMail',
+      },
     },
   };
 
