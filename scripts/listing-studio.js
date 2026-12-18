@@ -42,6 +42,7 @@ const productCosts = require('./lib/product-costs');
 const r2WebImg = require('./lib/r2-web-images');
 const { processProductImages, fetchOriginals, fetchMids } = require('./lib/product-images');
 const { PAGE, CLIENT_JS } = require('./lib/studio-page');
+const { scanDrafts } = require('./lib/product-drafts');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'templates');
@@ -378,6 +379,9 @@ const studioServer = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/api/products') return json(200, loadProducts());
     if (url.pathname === '/api/web-products') return json(200, await loadLiveWebProducts());
+    if (url.pathname === '/api/drafts' && req.method === 'GET') {
+      return json(200, { drafts: scanDrafts(NAS_DIR, await loadLiveWebProducts()) });
+    }
     if (url.pathname === '/api/ads') return json(200, tiktokAds.latestReport());
     if (url.pathname === '/api/ads-refresh' && req.method === 'POST') {
       let b = ''; for await (const c of req) b += c;

@@ -409,3 +409,31 @@ npm run build
 - ใช้ภาพที่มีขนาดเหมาะสม, `loading="lazy"` สำหรับภาพที่ไม่อยู่ above the fold, และอย่าเพิ่ม asset ที่ไม่จำเป็น
 - รักษา heading structure, internal links, alt text, และข้อความสำคัญของหน้าไว้ เพื่อไม่ให้ SEO ตก
 - ถ้ามีความเสี่ยงต่อ SEO, Core Web Vitals, หรือความเร็วเว็บ ต้อง **แจ้ง user ก่อนลงมือ**
+
+---
+
+## 14. TikTok Shop Seller Center & Camofox Automation (CRITICAL)
+
+> [!IMPORTANT]
+> **สถานะการยืนยันตัวตน (เข้าได้แล้ว):** เข้าสู่ระบบร้าน **btmusicdrive** บน TikTok Shop Seller Center (`https://seller-th.tiktok.com`) สำเร็จสมบูรณ์แล้ว เซสชันและคุกกี้ทั้งหมดถูกบันทึกไว้ใน Camofox Profile ไม่ต้องล็อกอินใหม่
+
+### ข้อมูลยืนยันตัวตน, คุกกี้ และ ID ทั้งหมด
+- **สถานะ:** เข้าสู่ระบบสำเร็จแล้ว (ยืนยันแล้ว)
+- **Camofox Server:** `http://192.168.1.4:9377`
+- **noVNC Web Interface:** `http://192.168.1.4:6080/vnc.html`
+- **User ID:** `hermes_b7495be342`
+- **Profile ID:** `2e0c7798e8433119a5574c39bf3e820b`
+- **Storage State / Cookie Path:** `/root/.camofox/profiles/2e0c7798e8433119a5574c39bf3e820b/storage-state.json` (มีคุกกี้ของ TikTok Shop Seller Center ครบถ้วน)
+- **กฎการเรียกเปิดแท็บใหม่ (`POST /tabs`):** ต้องแนบทั้ง `userId` และ `sessionKey` ใน JSON body ทุกครั้ง เช่น:
+  ```json
+  {
+    "userId": "hermes_b7495be342",
+    "sessionKey": "task_default",
+    "url": "https://seller-th.tiktok.com/..."
+  }
+  ```
+
+### งานการเงิน ธุรกรรม และการส่งออกข้อมูล (Export)
+- **งานที่ต้องทำ:** เข้าหน้า การเงิน/ธุรกรรม (`Finance`), รายงานยอดขาย (`/compass/data-overview`), คำสั่งซื้อ (`Orders`)
+- **โฟลเดอร์ปลายทาง NAS:** `/work/btmusicdrive/` (หรือ `tiktok-daily-sales-export/`)
+- **กฎความปลอดภัย:** Read & Export เท่านั้น ห้ามแก้ไขการตั้งค่า แคมเปญ หรือคำสั่งซื้อ, ห้ามเขียนทับไฟล์เดิมเด็ดขาด (เติม `_YYYYMMDD_HHMMSS` เมื่อซ้ำ)

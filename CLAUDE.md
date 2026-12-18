@@ -259,6 +259,7 @@ GA4_PROPERTY_ID="533617757"       # GOOGLE_CLIENT_SECRET ไม่จำเป�
 
 - **สรุปการเงิน** (2026-11-25): แท็บ "สรุปการเงิน" ใน Studio → `/api/finance?period=` (`scripts/lib/finance-summary.js` + `studio-finance-client.js`) — ออเดอร์เว็บอ่าน DB ตรงด้วย Prisma ของ `server/` (API `/orders` ติด `orderSearchLimiter` 5 ครั้ง/15 นาที ใช้ไม่ได้) + ค่าโฆษณา/ยอด TikTok Shop จาก `tiktok-ads-live.overview()` · cache 5 นาที · อ่านอย่างเดียว
   - โหมด "จากไฟล์ export" (ค่าเริ่มต้น, `scripts/lib/finance-files.js`): วางไฟล์ใน `tiktok-daily-sales-export/` (Seller Center รายได้ `income_*.xlsx` — ชีต "รายงาน" = ยอดสรุปทั้งช่วง แยกวันไม่ได้) + `tiktok-daily-ads-spend/` (GMV Max รายวันต่อแคมเปญ) · ทั้ง 2 โฟลเดอร์ gitignore · เงินเข้าจริง = `ยอดการชำระเงินทั้งหมด` ซึ่งหักค่าโฆษณาส่วน "ชำระด้วย GMV" ไปแล้ว → หักเพิ่มแค่ค่าโฆษณาส่วนที่เกิน
+  - **ค่าโฆษณารายวันไม่ต้อง export มือแล้ว**: `node scripts/tiktok-ads-daily-pull.js [--days 60]` ดึง GMV Max รายวันต่อแคมเปญจาก API → `tiktok-daily-ads-spend/api-gmvmax-daily.xlsx` (เขียนทับ · ใช้ xlsx ไม่ใช่ csv เพราะ XLSX อ่าน csv ภาษาไทยเพี้ยน) — ให้ AI/ตัวตั้งเวลารันคำสั่งนี้ทุกเช้า · ยอดขาย `income_*.xlsx` ยังต้อง export จาก Seller Center
 
 - **รายงานโฆษณา TikTok** ย้ายไปโฟลเดอร์แยก `C:\Users\may\Workspace\00-Daily-Work\tiktok-ads\` (repo นี้อยู่ `Z:\btmusicdrive` แล้ว `../tiktok-ads` จึงหาไม่เจอ — Studio ต้องตั้ง env `TIKTOK_ADS_DIR` ชี้ไปที่นั่น · ไม่อยู่ใน git — รายงานมีค่าโฆษณา/ยอดขาย) ดู `tiktok-ads/CLAUDE.md` · repo นี้เหลือแค่หน้า callback `server/src/routes/tiktok.ts` · ผู้ใช้สั่ง "วิเคราะห์โฆษณา TikTok" = `cd ../tiktok-ads && npm run report` แล้วอ่าน `reports/SUMMARY.md`
   - แท็บ TikTok ใน Studio (`scripts/lib/tiktok-ads-live.js`): แคมเปญ **GMV Max** (เกือบทั้งหมดของร้านตั้งแต่ 2025) ไม่ออกมาใน `/campaign/get/` / `/report/integrated/get/` — ต้องใช้ `/gmv_max/campaign/get/` (filter `gmv_max_promotion_types` บังคับ) + `/gmv_max/report/get/` (ต้องมี `store_ids` จาก `/gmv_max/store/list/`, รายวันได้ครั้งละ ≤30 วัน) + งบจาก `/campaign/gmv_max/info/` · แถว GMV Max ในแดชบอร์ดดูได้อย่างเดียว (API เปิด/ปิด/แก้งบยังไม่ได้ทดสอบ)
@@ -282,3 +283,31 @@ GA4_PROPERTY_ID="533617757"       # GOOGLE_CLIENT_SECRET ไม่จำเป�
     (`docs/google-flow-video-flow.md`) → agent `video-qa` (`scripts/video/qa-check.py` + ดูเฟรม) → agent `video-caption-writer`
   - งานผลิตอยู่ `videos/flow/<SKU>/` (gitignore) · กด "อนุมัติ" เครดิตเองได้ทีละคลิป ≤10 เครดิต ห้าม "อนุมัติเสมอ"
   - หน้า Flow ใช้ได้แค่ `javascript_tool` (screenshot/find timeout) · QA ถอดเสียงด้วย `py -3.12` (faster-whisper)
+
+---
+
+## 14. TikTok Shop Seller Center & Camofox Automation (CRITICAL)
+
+> [!IMPORTANT]
+> **สถานะการยืนยันตัวตน (เข้าได้แล้ว):** เข้าสู่ระบบร้าน **btmusicdrive** บน TikTok Shop Seller Center (`https://seller-th.tiktok.com`) สำเร็จสมบูรณ์แล้ว เซสชันและคุกกี้ทั้งหมดถูกบันทึกไว้ใน Camofox Profile ไม่ต้องล็อกอินใหม่
+
+### ข้อมูลยืนยันตัวตน, คุกกี้ และ ID ทั้งหมด
+- **สถานะ:** เข้าสู่ระบบสำเร็จแล้ว (ยืนยันแล้ว)
+- **Camofox Server:** `http://192.168.1.4:9377`
+- **noVNC Web Interface:** `http://192.168.1.4:6080/vnc.html`
+- **User ID:** `hermes_b7495be342`
+- **Profile ID:** `2e0c7798e8433119a5574c39bf3e820b`
+- **Storage State / Cookie Path:** `/root/.camofox/profiles/2e0c7798e8433119a5574c39bf3e820b/storage-state.json` (มีคุกกี้ของ TikTok Shop Seller Center ครบถ้วน)
+- **กฎการเรียกเปิดแท็บใหม่ (`POST /tabs`):** ต้องแนบทั้ง `userId` และ `sessionKey` ใน JSON body ทุกครั้ง เช่น:
+  ```json
+  {
+    "userId": "hermes_b7495be342",
+    "sessionKey": "task_default",
+    "url": "https://seller-th.tiktok.com/..."
+  }
+  ```
+
+### งานการเงิน ธุรกรรม และการส่งออกข้อมูล (Export)
+- **งานที่ต้องทำ:** เข้าหน้า การเงิน/ธุรกรรม (`Finance`), รายงานยอดขาย (`/compass/data-overview`), คำสั่งซื้อ (`Orders`)
+- **โฟลเดอร์ปลายทาง NAS:** `/work/btmusicdrive/` (หรือ `tiktok-daily-sales-export/`)
+- **กฎความปลอดภัย:** Read & Export เท่านั้น ห้ามแก้ไขการตั้งค่า แคมเปญ หรือคำสั่งซื้อ, ห้ามเขียนทับไฟล์เดิมเด็ดขาด (เติม `_YYYYMMDD_HHMMSS` เมื่อซ้ำ)

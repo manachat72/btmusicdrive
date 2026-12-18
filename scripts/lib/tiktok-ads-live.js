@@ -205,6 +205,23 @@ function audit(entry) {
   try { fs.mkdirSync(path.dirname(AUDIT), { recursive: true }); fs.appendFileSync(AUDIT, JSON.stringify({ at: new Date().toISOString(), ...entry }) + '\n'); } catch { /* ignore */ }
 }
 
+function creativeItemForUpdate(x, includeVideo = true) {
+  const identity = x && x.identity_info || {};
+  const out = {
+    item_id: String(x && x.item_id || ''),
+    spu_id_list: Array.isArray(x && x.spu_id_list) ? x.spu_id_list.map(String) : [],
+    identity_info: {
+      identity_id: identity.identity_id,
+      identity_type: identity.identity_type,
+    },
+  };
+  for (const k of ['identity_authorized_bc_id', 'identity_authorized_shop_id', 'store_id']) if (identity[k]) out.identity_info[k] = identity[k];
+  if (includeVideo) out.video_info = { video_id: x && x.video_info && x.video_info.video_id };
+  if (!/^\d+$/.test(out.item_id) || !out.spu_id_list.length || !out.identity_info.identity_id || !out.identity_info.identity_type
+    || (includeVideo && !out.video_info.video_id)) throw new Error(`ข้อมูลวิดีโอ ${out.item_id || '?'} ไม่ครบสำหรับอัปเดตแคมเปญ`);
+  return out;
+}
+
 async function writeOp(body) {
   const { advertiser, level, id, action, value } = body;
   if (!ADV_IDS.includes(advertiser)) throw new Error('advertiser ไม่อยู่ในรายการ');
@@ -223,8 +240,23 @@ async function writeOp(body) {
       const r = Number(value);
       if (!(r >= 1 && r <= 50)) throw new Error('เป้า ROAS ต้องอยู่ระหว่าง 1 – 50');
       res = await tt('POST', '/campaign/gmv_max/update/', { advertiser_id: advertiser, campaign_id: id, roas_bid: r });
+    } else if (action === 'creative') {
+      if (!['REMOVE', 'ADD'].includes(value)) throw new Error('คำสั่งวิดีโอต้องเป็น REMOVE หรือ ADD');
+      const itemId = String(body.item_id || '');
+      const spuIds = Array.isArray(body.spu_id_list) ? body.spu_id_list.map(String) : [];
+      if (!/^\d+$/.test(itemId)) throw new Error('item_id วิดีโอไม่ถูกต้อง');
+      if (!spuIds.length || spuIds.some((x) => !/^\d+$/.test(x))) throw new Error('spu_id_list ไม่ถูกต้อง');
+      if (body.creative_mode !== 'AUTO_SELECTION') throw new Error(`TikTok รองรับ creative/update เฉพาะ AUTO_SELECTION (แคมเปญนี้เป็น ${body.creative_mode || 'UNSET'})`);
+      res = await tt('POST', '/campaign/gmv_max/creative/update/', {
+        advertiser_id: advertiser,
+        campaign_id: id,
+        action: value,
+        item_list: [{ item_id: itemId, spu_id_list: spuIds }],
+      });
     } else throw new Error('action ไม่รองรับ');
-    res = { campaign_id: res.campaign_id, budget: res.budget, roas_bid: res.roas_bid, operation_status: res.operation_status, campaign_ids: res.campaign_ids };
+    res = action === 'creative'
+      ? { campaign_id: id, item_id: String(body.item_id), action: value, response: res }
+      : { campaign_id: res.campaign_id, budget: res.budget, roas_bid: res.roas_bid, operation_status: res.operation_status, campaign_ids: res.campaign_ids };
   } else if (action === 'status') {
     if (!['ENABLE', 'DISABLE'].includes(value)) throw new Error('สถานะต้องเป็น ENABLE หรือ DISABLE');
     res = level === 'adgroup'
@@ -237,7 +269,7 @@ async function writeOp(body) {
       ? await tt('POST', '/adgroup/update/', { advertiser_id: advertiser, adgroup_id: id, budget: b })
       : await tt('POST', '/campaign/update/', { advertiser_id: advertiser, campaign_id: id, budget: b });
   } else throw new Error('action ไม่รองรับ');
-  audit({ advertiser, level, id, action, value, by: body.by || 'dashboard', result: res });
+  audit({ advertiser, level, id, action, value, item_id: body.item_id, spu_id_list: body.spu_id_list, by: body.by || 'dashboard', result: res });
   return res;
 }
 
@@ -281,5 +313,5 @@ async function handle(req, res, url) {
 }
 
 // ใช้ร่วมกับบอทดูแลโฆษณา (scripts/tiktok-ads-bot.js ที่ Hermes รัน)
-module.exports = { handle, tt, listAll, overview, gmvMaxCampaigns, gmvMaxReport, insight, finish, writeOp, chunks,
+module.exports = { handle, tt, listAll, overview, gmvMaxCampaigns, gmvMaxReport, insight, finish, writeOp, creativeItemForUpdate, chunks,
   ADV_IDS, ADV_NAMES, AUDIT, hasToken: () => !!TOKEN };
