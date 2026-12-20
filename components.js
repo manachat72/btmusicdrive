@@ -26,10 +26,10 @@ function _loadMarketingPixels() {
   window.gtag = window.gtag || function(){ dataLayer.push(arguments); };
   var _ga4 = document.createElement('script');
   _ga4.async = true;
-  _ga4.src = 'https://www.googletagmanager.com/gtag/js?id=G-1QVJ5HDNZ5';
+  _ga4.src = 'https://www.googletagmanager.com/gtag/js?id=G-Q8WW1YSSF8';
   document.head.appendChild(_ga4);
   gtag('js', new Date());
-  gtag('config', 'G-1QVJ5HDNZ5');
+  gtag('config', 'G-Q8WW1YSSF8');
 
   // Meta Pixel
   !function(f,b,e,v,n,t,s){if(f.fbq&&f.fbq.loaded)return;n=f.fbq=function(){n.callMethod?
