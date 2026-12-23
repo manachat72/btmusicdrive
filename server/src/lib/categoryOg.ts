@@ -125,7 +125,7 @@ export async function renderCategoryOgPage(slug: string, res: Response): Promise
 <meta charset="UTF-8">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="${products.length ? 'index, follow' : 'noindex, follow'}">
 <link rel="canonical" href="${esc(pageUrl)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bt music drive">

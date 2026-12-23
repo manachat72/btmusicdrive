@@ -101,9 +101,19 @@ for (const product of products.filter(product => product.isActive !== false)) {
   const url = `${SITE_URL}/product/${product.slug}`;
   if (!sitemapUrls.includes(url)) fail('sitemap.xml', `missing ${url}`);
 }
+const categoryKey = name => String(name || '').replace(/\s+/g, '').toLowerCase();
+const activeCategoryKeys = new Set(products
+  .filter(product => product.isActive !== false)
+  .map(product => categoryKey(product.category && typeof product.category === 'object' ? product.category.name : product.category)));
 for (const category of categories) {
   const url = `${SITE_URL}/category/${category.slug}`;
-  if (!sitemapUrls.includes(url)) fail('sitemap.xml', `missing ${url}`);
+  const hasProducts = activeCategoryKeys.has(categoryKey(category.name));
+  if (hasProducts && !sitemapUrls.includes(url)) fail('sitemap.xml', `missing ${url}`);
+  if (!hasProducts && sitemapUrls.includes(url)) fail('sitemap.xml', `empty category must not be listed: ${url}`);
+}
+const categoryRenderer = fs.readFileSync(path.join(ROOT, 'server/src/lib/categoryOg.ts'), 'utf8');
+if (!/products\.length \? 'index, follow' : 'noindex, follow'/.test(categoryRenderer)) {
+  fail('server/src/lib/categoryOg.ts', 'empty category page must be noindex');
 }
 for (const privatePath of ['admin', 'cart', 'checkout', 'orders', 'profile', 'address', 'wishlist']) {
   if (sitemapUrls.includes(`${SITE_URL}/${privatePath}`)) fail('sitemap.xml', `must not include /${privatePath}`);

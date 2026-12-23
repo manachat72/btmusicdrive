@@ -37,8 +37,15 @@ const products = readJson('products.json')
   .map(product => product.slug || product.id)
   .filter(Boolean);
 
+// หมวดที่ยังไม่มีสินค้าเปิดขาย = หน้าว่าง (thin content) ไม่ส่งเข้า sitemap
+// (หน้า /category/:slug ฝั่ง server ใส่ noindex ให้หมวดว่างด้วย — server/src/lib/categoryOg.ts)
+const categoryKey = name => String(name || '').replace(/\s+/g, '').toLowerCase();
+const activeCategoryKeys = new Set(readJson('products.json')
+  .filter(product => product && product.isActive !== false)
+  .map(product => categoryKey(product.category && typeof product.category === 'object' ? product.category.name : product.category)));
 const categories = readJson('categories.json')
-  .map(category => category && (category.slug || category.id))
+  .filter(category => category && activeCategoryKeys.has(categoryKey(category.name)))
+  .map(category => category.slug || category.id)
   .filter(Boolean);
 
 const blogDir = path.join(ROOT, 'blog');
