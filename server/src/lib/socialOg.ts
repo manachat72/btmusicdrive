@@ -80,6 +80,28 @@ function stripHtml(value: string): string {
 }
 
 const MAX_TRACKLIST_PREVIEW = 30;
+const MAX_GALLERY_IMAGES = 9;
+const MAX_RELATED_PRODUCTS = 6;
+
+/**
+ * สินค้าที่เกี่ยวข้อง (หมวดเดียวกัน) — หยิบตัวถัดไปแบบวนรอบ ไม่ใช่ตัวใหม่สุดเสมอ
+ * เพื่อให้ทุกสินค้าในหมวดได้ internal link กระจายเท่า ๆ กัน
+ * ถ้าหมวดนั้นมีสินค้าเดียว ใช้สินค้าอื่นทั้งร้านแทน (ตรรกะเดียวกับ product.html)
+ */
+async function findRelatedProducts(productId: string, categoryId: string | null) {
+  const select = { id: true, name: true, slug: true, price: true, imageUrl: true } as const;
+  const orderBy = [{ createdAt: 'asc' as const }, { id: 'asc' as const }];
+  let pool = categoryId
+    ? await prisma.product.findMany({ where: { isActive: true, categoryId }, select, orderBy })
+    : [];
+  if (!pool.some((p) => p.id !== productId)) {
+    pool = await prisma.product.findMany({ where: { isActive: true }, select, orderBy });
+  }
+  const index = pool.findIndex((p) => p.id === productId);
+  return [...pool.slice(index + 1), ...pool.slice(0, Math.max(index, 0))]
+    .filter((p) => p.slug)
+    .slice(0, MAX_RELATED_PRODUCTS);
+}
 
 /**
  * Render หน้า HTML เบาๆ ที่มี OG/Twitter meta ครบสำหรับ social scraper
@@ -89,6 +111,8 @@ export async function renderProductOgPage(slug: string, res: Response): Promise<
   const product = await prisma.product.findUnique({
     where: { slug },
     select: {
+      id: true,
+      categoryId: true,
       name: true,
       description: true,
       price: true,
@@ -120,6 +144,16 @@ export async function renderProductOgPage(slug: string, res: Response): Promise<
   const ogImages = [productImage, ...galleryImages, FALLBACK_OG_IMAGE]
     .filter((img, index, arr): img is string => !!img && arr.indexOf(img) === index)
     .slice(0, 6);
+
+  const pageImages = [productImage, ...galleryImages]
+    .filter((img, index, arr): img is string => !!img && arr.indexOf(img) === index)
+    .slice(0, MAX_GALLERY_IMAGES);
+
+  // ส่วนเสริม — ถ้า query พังต้องไม่ทำให้ทั้งหน้า render ไม่ได้
+  const relatedProducts = await findRelatedProducts(product.id, product.categoryId).catch((err) => {
+    console.error('[socialOg] related products', err);
+    return [];
+  });
 
   const categoryName = product.category?.name || null;
   const categorySlug = product.category?.slug || null;
@@ -215,6 +249,19 @@ export async function renderProductOgPage(slug: string, res: Response): Promise<
     ? `<p>แท็ก: ${product.tags.map((t) => esc(t)).join(', ')}</p>`
     : '';
 
+  const imagesHtml = pageImages
+    .map((img, i) => `<img src="${esc(img)}" alt="${esc(product.name)}${i ? ` รูปที่ ${i + 1}` : ''}">`)
+    .join('\n');
+
+  const relatedHtml = relatedProducts.length
+    ? `<h2>สินค้าที่เกี่ยวข้อง</h2><ul>${relatedProducts
+        .map((p) => {
+          const img = absoluteImageUrl(p.imageUrl);
+          return `<li><a href="${esc(SITE_URL)}/product/${esc(p.slug)}">${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy">` : ''}${esc(p.name)}</a> — ${esc(p.price)} บาท</li>`;
+        })
+        .join('')}</ul>`
+    : '';
+
   const priceHtml = hasDiscount
     ? `<p>ราคา ${esc(product.price)} บาท (ปกติ ${esc(product.originalPrice)} บาท)</p>`
     : `<p>ราคา ${esc(product.price)} บาท</p>`;
@@ -223,6 +270,7 @@ export async function renderProductOgPage(slug: string, res: Response): Promise<
 <html lang="th">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="index, follow">
@@ -243,6 +291,7 @@ ${ogImages.map((img) => `<meta property="og:image" content="${esc(img)}">`).join
 <meta name="twitter:image" content="${esc(ogImages[0])}">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script type="application/ld+json">${JSON.stringify(breadcrumbLd)}</script>
+<style>body{font-family:sans-serif;line-height:1.6;margin:0 auto;max-width:800px;padding:16px;overflow-wrap:anywhere}img{display:block;height:auto;max-width:100%}li{margin:12px 0}</style>
 </head>
 <body>
 <nav>
@@ -251,12 +300,14 @@ ${ogImages.map((img) => `<meta property="og:image" content="${esc(img)}">`).join
 <span>${esc(product.name)}</span>
 </nav>
 <h1>${esc(product.name)}</h1>
+${imagesHtml}
 ${priceHtml}
 <p>สถานะสินค้า: ${inStock ? 'มีสินค้า พร้อมส่ง' : 'สินค้าหมดชั่วคราว'}</p>
 <p>${esc(plainDescription || description)}</p>
 ${tagsHtml}
 ${specsHtml}
 ${tracklistHtml}
+${relatedHtml}
 <p>รับประกันสินค้า 7 วัน · จัดส่งทั่วไทย · เก็บเงินปลายทางได้ · <a href="${esc(SITE_URL)}/shipping">ดูรายละเอียดการจัดส่งและการรับประกัน</a></p>
 <p><a href="${esc(pageUrl)}">ดูสินค้า ${esc(product.name)}</a> ที่ <a href="${esc(SITE_URL)}/shop">ร้าน Bt music drive</a></p>
 </body>

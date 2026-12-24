@@ -27,7 +27,9 @@ type StaticCategoryMeta = {
   name: string;
   slug: string;
   imageUrl?: string;
+  h1?: string;
   h1Description?: string;
+  guide?: string[];
   titleTag?: string;
   metaDescription?: string;
 };
@@ -84,6 +86,11 @@ export async function renderCategoryOgPage(slug: string, res: Response): Promise
   const description = staticMeta?.metaDescription
     || `เลือกซื้อแฟลชไดร์ฟเพลง MP3 หมวด ${categoryName} เสียงชัด HD เสียบปุ๊บฟังปั๊บ จัดส่งทั่วไทย — Bt music drive`;
   const h1Description = staticMeta?.h1Description || `รวมสินค้าคุณภาพในหมวด ${categoryName}`;
+  const h1 = staticMeta?.h1 || categoryName;
+  const guide = Array.isArray(staticMeta?.guide) ? staticMeta.guide : [];
+  const guideHtml = guide.length
+    ? `<h2>วิธีเลือก ${esc(h1.replace(/ MP3.*$/, ''))}</h2>\n${guide.map((text) => `<p>${esc(text)}</p>`).join('\n')}`
+    : '';
   const bannerImage = absoluteUrl(staticMeta?.imageUrl) || FALLBACK_OG_IMAGE;
 
   const breadcrumbLd = {
@@ -114,7 +121,8 @@ export async function renderCategoryOgPage(slug: string, res: Response): Promise
           const priceText = p.originalPrice && p.originalPrice > p.price
             ? `${esc(p.price)} บาท (ปกติ ${esc(p.originalPrice)} บาท)`
             : `${esc(p.price)} บาท`;
-          return `<li><a href="${esc(SITE_URL)}/product/${esc(p.slug)}">${esc(p.name)}</a> — ${priceText}${songCount ? ` — ${songCount} เพลง` : ''}</li>`;
+          const img = absoluteUrl(p.imageUrl);
+          return `<li><a href="${esc(SITE_URL)}/product/${esc(p.slug)}">${img ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy">` : ''}${esc(p.name)}</a> — ${priceText}${songCount ? ` — ${songCount} เพลง` : ''}</li>`;
         })
         .join('')}</ul>`
     : `<p>ยังไม่มีสินค้าที่เผยแพร่ในหมวดนี้ในขณะนี้ กรุณาดูสินค้าทั้งหมดได้ที่ <a href="${esc(SITE_URL)}/shop">ร้านค้า</a></p>`;
@@ -123,6 +131,7 @@ export async function renderCategoryOgPage(slug: string, res: Response): Promise
 <html lang="th">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="${products.length ? 'index, follow' : 'noindex, follow'}">
@@ -140,15 +149,18 @@ export async function renderCategoryOgPage(slug: string, res: Response): Promise
 <meta name="twitter:image" content="${esc(bannerImage)}">
 <script type="application/ld+json">${JSON.stringify(breadcrumbLd)}</script>
 <script type="application/ld+json">${JSON.stringify(itemListLd)}</script>
+<style>body{font-family:sans-serif;line-height:1.6;margin:0 auto;max-width:800px;padding:16px;overflow-wrap:anywhere}img{display:block;height:auto;max-width:100%}li{margin:12px 0}</style>
 </head>
 <body>
 <nav>
 <a href="${esc(SITE_URL)}/">หน้าหลัก</a> &raquo; <span>${esc(categoryName)}</span>
 </nav>
-<h1>${esc(categoryName)}</h1>
+<h1>${esc(h1)}</h1>
+<img src="${esc(bannerImage)}" alt="${esc(h1)}">
 <p>${esc(h1Description)}</p>
 <h2>สินค้าในหมวด ${esc(categoryName)} (${products.length}${products.length === MAX_PRODUCTS_IN_LIST ? '+' : ''} รายการ)</h2>
 ${productsHtml}
+${guideHtml}
 <p><a href="${esc(SITE_URL)}/shop">ดูสินค้าทั้งหมด</a></p>
 </body>
 </html>`;
