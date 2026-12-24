@@ -185,7 +185,7 @@
     },
     {
       "src": "/product/([^/]+)",
-      "has": [{ "type": "header", "key": "user-agent", "value": ".*(facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|WhatsApp|Discordbot|Pinterestbot|SkypeUriPreview|line-poker|Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|YandexBot|Baiduspider|Applebot|OAI-SearchBot|ChatGPT-User|PerplexityBot).*" }],
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|WhatsApp|Discordbot|Pinterestbot|SkypeUriPreview|line-poker|Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|YandexBot|Baiduspider|Applebot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Mediapartners-Google|GoogleOther|Google-Extended|Google-Read-Aloud|GPTBot|ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|DuckAssistBot|Amazonbot|Bytespider|PetalBot|SeznamBot|Yeti|AhrefsBot|SemrushBot|Screaming Frog|Sitebulb).*" }],
       "dest": "/server/src/index.ts"
     },
     {
@@ -194,7 +194,7 @@
     },
     {
       "src": "/category/([^/]+)",
-      "has": [{ "type": "header", "key": "user-agent", "value": ".*(facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|WhatsApp|Discordbot|Pinterestbot|SkypeUriPreview|line-poker|Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|YandexBot|Baiduspider|Applebot|OAI-SearchBot|ChatGPT-User|PerplexityBot).*" }],
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|WhatsApp|Discordbot|Pinterestbot|SkypeUriPreview|line-poker|Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|YandexBot|Baiduspider|Applebot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Mediapartners-Google|GoogleOther|Google-Extended|Google-Read-Aloud|GPTBot|ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|DuckAssistBot|Amazonbot|Bytespider|PetalBot|SeznamBot|Yeti|AhrefsBot|SemrushBot|Screaming Frog|Sitebulb).*" }],
       "dest": "/server/src/index.ts"
     },
     {

@@ -6,7 +6,7 @@ import { calcShippingCost, getShippingConfig } from './shopSettings';
 // product data โหลดเสร็จ จึงต้อง render metadata ฝั่ง server ให้ /product/:slug
 // (LINE ใช้ UA facebookexternalhit;line-poker)
 const PREVIEW_OR_SEARCH_BOT_RE =
-  /facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|WhatsApp|Discordbot|Pinterestbot|SkypeUriPreview|line-poker|Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|YandexBot|Baiduspider|Applebot|OAI-SearchBot|ChatGPT-User|PerplexityBot/i;
+  /facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|WhatsApp|Discordbot|Pinterestbot|SkypeUriPreview|line-poker|Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|YandexBot|Baiduspider|Applebot|OAI-SearchBot|ChatGPT-User|PerplexityBot|Mediapartners-Google|GoogleOther|Google-Extended|Google-Read-Aloud|GPTBot|ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|DuckAssistBot|Amazonbot|Bytespider|PetalBot|SeznamBot|Yeti|AhrefsBot|SemrushBot|Screaming Frog|Sitebulb/i;
 
 export function isSocialBot(userAgent: string | undefined): boolean {
   return !!userAgent && PREVIEW_OR_SEARCH_BOT_RE.test(userAgent);
