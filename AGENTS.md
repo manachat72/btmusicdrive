@@ -412,22 +412,7 @@ npm run build
 
 ---
 
-## 14. TikTok Shop Seller Center & Camofox Automation (CRITICAL)
-
-> [!IMPORTANT]
-> **สถานะการยืนยันตัวตน (เข้าได้แล้ว):** เข้าสู่ระบบร้าน **btmusicdrive** บน TikTok Shop Seller Center (`https://seller-th.tiktok.com`) สำเร็จสมบูรณ์แล้ว เซสชันและคุกกี้ทั้งหมดถูกบันทึกไว้ใน Camofox Profile ไม่ต้องล็อกอินใหม่
-
-### ข้อมูลยืนยันตัวตน, คุกกี้ และ ID ทั้งหมด
-- **สถานะ:** เข้าสู่ระบบสำเร็จแล้ว (ยืนยันแล้ว)
-- **ที่อยู่เซิร์ฟเวอร์, User ID, Profile ID, path คุกกี้:** อยู่ใน Vault `Z:\AI-Memory-Vault\Memories\btmusicdrive-camofox-tiktok-access.md` (NAS: `/work/AI-Memory-Vault/Memories/…`) — repo นี้ public **ห้ามเขียนค่าจริงกลับมาที่นี่**
-- **กฎการเรียกเปิดแท็บใหม่ (`POST /tabs`):** ต้องแนบทั้ง `userId` และ `sessionKey` ใน JSON body ทุกครั้ง เช่น:
-  ```json
-  {
-    "userId": "<USER_ID>",
-    "sessionKey": "task_default",
-    "url": "https://seller-th.tiktok.com/..."
-  }
-  ```
+## 14. TikTok Shop Seller Center
 
 ### งานการเงิน ธุรกรรม และการส่งออกข้อมูล (Export)
 - **งานที่ต้องทำ:** เข้าหน้า การเงิน/ธุรกรรม (`Finance`), รายงานยอดขาย (`/compass/data-overview`), คำสั่งซื้อ (`Orders`)

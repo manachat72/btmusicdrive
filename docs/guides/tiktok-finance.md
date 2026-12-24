@@ -1,4 +1,4 @@
-# คู่มือ TikTok Ads, สรุปการเงิน & Camofox Automation
+# คู่มือ TikTok Ads & สรุปการเงิน
 
 > ย้อนกลับไปสารบัญหลัก: [`PROJECT_MAP.md`](../../PROJECT_MAP.md)
 
@@ -28,18 +28,7 @@
 - ใน repo `btmusicdrive` นี้เหลือเฉพาะ route callback `server/src/routes/tiktok.ts`
 - เมื่อผู้ใช้สั่ง *"วิเคราะห์โฆษณา TikTok"*: รัน ` npm run report` ในโฟลเดอร์ `tiktok-ads` แล้วอ่าน `reports/SUMMARY.md`
 
-## 4. TikTok Shop Seller Center & Camofox Automation (CRITICAL)
-> **สถานะ**: ล็อกอินร้าน **btmusicdrive** บน `https://seller-th.tiktok.com` สำเร็จแล้ว เซสชันและคุกกี้บันทึกอยู่ใน Camofox Profile เรียบร้อย ไม่ต้องล็อกอินใหม่
-
-- **ที่อยู่เซิร์ฟเวอร์, User ID, Profile ID, path คุกกี้**: ดูใน Vault `Memories/btmusicdrive-camofox-tiktok-access.md` (ห้ามเขียนค่าจริงที่นี่ เพราะ repo เป็น public)
-- **กฎการเปิดแท็บใหม่ (`POST /tabs`)**: ต้องส่งทั้ง `userId` และ `sessionKey` ใน JSON body ทุกครั้ง:
-  ```json
-  {
-    "userId": "<USER_ID>",
-    "sessionKey": "task_default",
-    "url": "https://seller-th.tiktok.com/..."
-  }
-  ```
+## 4. TikTok Shop Seller Center
 - **ขอบเขตงาน & ความปลอดภัย**:
   - เข้าหน้า การเงิน/ธุรกรรม (`Finance`), รายงานยอดขาย (`/compass/data-overview`), คำสั่งซื้อ (`Orders`) เพื่อส่งออกไฟล์ลง `/work/btmusicdrive/` หรือ `tiktok-daily-sales-export/`
   - **Read & Export เท่านั้น** — ห้ามแก้การตั้งค่าร้าน แคมเปญ หรือคำสั่งซื้อ · ห้ามเขียนทับไฟล์เดิมเด็ดขาด (เติม `_YYYYMMDD_HHMMSS` ต่อท้ายชื่อไฟล์เมื่อซ้ำ)

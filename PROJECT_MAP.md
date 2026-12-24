@@ -13,7 +13,7 @@
 | **หน้าร้านค้า / UI / บล็อก / SEO** | `sq_frontend` | `*.html` (24 หน้า), `blog/*.html`, `script.js`, `checkout.js`, `components.js`, `style.css`, `tailwind.input.css` | [`docs/guides/frontend-seo.md`](./docs/guides/frontend-seo.md) |
 | **หลังบ้าน API / DB / Stripe** | `sq_backend` | `server/src/index.ts`, `server/src/routes/*.ts` (18 ไฟล์), `server/src/lib/`, `server/prisma/schema.prisma` | [`docs/guides/backend-db.md`](./docs/guides/backend-db.md) |
 | **Product Studio / SKU / รูป / QR / วิดีโอ** | `sq_media` | `scripts/listing-studio.js`, `scripts/lib/`, `products.json`, `categories.json`, `images/`, `videos/`, `content-studio/` | [`docs/guides/studio-media.md`](./docs/guides/studio-media.md) |
-| **แอด TikTok / การเงิน / Camofox** | `sq_ops` | `scripts/lib/tiktok-ads-live.js`, `scripts/lib/finance-*.js`, `tiktok-daily-ads-spend/`, `tiktok-daily-sales-export/` | [`docs/guides/tiktok-finance.md`](./docs/guides/tiktok-finance.md) |
+| **แอด TikTok / การเงิน** | `sq_ops` | `scripts/lib/tiktok-ads-live.js`, `scripts/lib/finance-*.js`, `tiktok-daily-ads-spend/`, `tiktok-daily-sales-export/` | [`docs/guides/tiktok-finance.md`](./docs/guides/tiktok-finance.md) |
 | **Tunnel / LINE AI / Deploy / Git / Security** | ทุกทีม | `vercel.json`, `scripts/ollama-gateway.js`, `server/src/lib/supportAI.ts`, `docs/agents/*` | [`docs/guides/infra-security.md`](./docs/guides/infra-security.md) |
 
 ## 3. คำสั่ง Build บังคับหลังแก้หน้าเว็บ
