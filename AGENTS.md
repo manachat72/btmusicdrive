@@ -419,15 +419,11 @@ npm run build
 
 ### ข้อมูลยืนยันตัวตน, คุกกี้ และ ID ทั้งหมด
 - **สถานะ:** เข้าสู่ระบบสำเร็จแล้ว (ยืนยันแล้ว)
-- **Camofox Server:** `http://192.168.1.4:9377`
-- **noVNC Web Interface:** `http://192.168.1.4:6080/vnc.html`
-- **User ID:** `hermes_b7495be342`
-- **Profile ID:** `2e0c7798e8433119a5574c39bf3e820b`
-- **Storage State / Cookie Path:** `/root/.camofox/profiles/2e0c7798e8433119a5574c39bf3e820b/storage-state.json` (มีคุกกี้ของ TikTok Shop Seller Center ครบถ้วน)
+- **ที่อยู่เซิร์ฟเวอร์, User ID, Profile ID, path คุกกี้:** อยู่ใน Vault `Z:\AI-Memory-Vault\Memories\btmusicdrive-camofox-tiktok-access.md` (NAS: `/work/AI-Memory-Vault/Memories/…`) — repo นี้ public **ห้ามเขียนค่าจริงกลับมาที่นี่**
 - **กฎการเรียกเปิดแท็บใหม่ (`POST /tabs`):** ต้องแนบทั้ง `userId` และ `sessionKey` ใน JSON body ทุกครั้ง เช่น:
   ```json
   {
-    "userId": "hermes_b7495be342",
+    "userId": "<USER_ID>",
     "sessionKey": "task_default",
     "url": "https://seller-th.tiktok.com/..."
   }

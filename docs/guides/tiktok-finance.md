@@ -31,7 +31,7 @@
 ## 4. TikTok Shop Seller Center & Camofox Automation (CRITICAL)
 > **สถานะ**: ล็อกอินร้าน **btmusicdrive** บน `https://seller-th.tiktok.com` สำเร็จแล้ว เซสชันและคุกกี้บันทึกอยู่ใน Camofox Profile เรียบร้อย ไม่ต้องล็อกอินใหม่
 
-- **ที่อยู่เซิร์ฟเวอร์, User ID, Profile ID, path คุกกี้**: ดูใน `CLAUDE.md` §14 (ไม่เขียนซ้ำที่นี่ เพราะ repo เป็น public)
+- **ที่อยู่เซิร์ฟเวอร์, User ID, Profile ID, path คุกกี้**: ดูใน Vault `Memories/btmusicdrive-camofox-tiktok-access.md` (ห้ามเขียนค่าจริงที่นี่ เพราะ repo เป็น public)
 - **กฎการเปิดแท็บใหม่ (`POST /tabs`)**: ต้องส่งทั้ง `userId` และ `sessionKey` ใน JSON body ทุกครั้ง:
   ```json
   {
